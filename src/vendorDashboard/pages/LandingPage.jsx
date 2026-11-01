@@ -10,6 +10,8 @@ import AllProducts from '../components/AllProducts';
 import UserDetails from '../components/UserDetails'; // ✅ NEW IMPORT
 import Orders from '../components/Orders'; // NEW: paid customer orders
 import Analytics from '../components/Analytics'; // NEW: sales analytics
+import Promos from '../components/Promos';
+import NewOrderAlert from '../components/NewOrderAlert';
 import { endSession } from '../data/authFetch';
 
 const LandingPage = () => {
@@ -22,6 +24,7 @@ const LandingPage = () => {
   const [showUserDetails, setShowUserDetails] = useState(false); // ✅ NEW
   const [showOrders, setShowOrders] = useState(false); // NEW
   const [showAnalytics, setShowAnalytics] = useState(false); // NEW
+  const [showPromos, setShowPromos] = useState(false);
   const [showLogOut, setShowLogOut] = useState(false);
   const [showFirmTitle, setShowFirmTitle] = useState(true);
 
@@ -60,6 +63,7 @@ const LandingPage = () => {
     setShowUserDetails(false); // ✅
     setShowOrders(false); // NEW
     setShowAnalytics(false);
+    setShowPromos(false);
   };
 
   const showRegisterHandler = () => {
@@ -72,6 +76,7 @@ const LandingPage = () => {
     setShowUserDetails(false); // ✅
     setShowOrders(false); // NEW
     setShowAnalytics(false);
+    setShowPromos(false);
   };
 
   const showFirmHandler = () => {
@@ -85,6 +90,7 @@ const LandingPage = () => {
       setShowUserDetails(false); // ✅
       setShowOrders(false); // NEW
       setShowAnalytics(false);
+      setShowPromos(false);
     } else {
       alert("please login");
       setShowLogin(true);
@@ -102,6 +108,7 @@ const LandingPage = () => {
       setShowUserDetails(false); // ✅
       setShowOrders(false); // NEW
       setShowAnalytics(false);
+      setShowPromos(false);
     } else {
       alert("please login");
       setShowLogin(true);
@@ -118,6 +125,7 @@ const LandingPage = () => {
     setShowUserDetails(false); // ✅
     setShowOrders(false); // NEW
     setShowAnalytics(false);
+    setShowPromos(false);
   };
 
   const showAllProductsHandler = () => {
@@ -131,6 +139,7 @@ const LandingPage = () => {
       setShowUserDetails(false); // ✅
       setShowOrders(false); // NEW
       setShowAnalytics(false);
+      setShowPromos(false);
     } else {
       alert("please login");
       setShowLogin(true);
@@ -148,6 +157,7 @@ const LandingPage = () => {
       setShowUserDetails(true);
       setShowOrders(false); // NEW
       setShowAnalytics(false);
+      setShowPromos(false);
     } else {
       alert("please login");
       setShowLogin(true);
@@ -166,6 +176,7 @@ const LandingPage = () => {
       setShowUserDetails(false);
       setShowOrders(true);
       setShowAnalytics(false);
+      setShowPromos(false);
     } else {
       alert("please login");
       setShowLogin(true);
@@ -190,6 +201,24 @@ const LandingPage = () => {
     }
   };
 
+  const showPromosHandler = () => {
+    if (showLogOut) {
+      setShowRegister(false);
+      setShowLogin(false);
+      setShowFirm(false);
+      setShowProduct(false);
+      setShowWelcome(false);
+      setShowAllProducts(false);
+      setShowUserDetails(false);
+      setShowOrders(false);
+      setShowAnalytics(false);
+      setShowPromos(true);
+    } else {
+      alert("please login");
+      setShowLogin(true);
+    }
+  };
+
   return (
     <>
       <section className="landingSection">
@@ -199,6 +228,7 @@ const LandingPage = () => {
           showLogOut={showLogOut}
           logOutHandler={logOutHandler}
         />
+        {showLogOut && <NewOrderAlert onView={showOrdersHandler} />}
         <div className="collectionSection">
           <SideBar
             showFirmHandler={showFirmHandler}
@@ -207,8 +237,9 @@ const LandingPage = () => {
             showUserDetailsHandler={showUserDetailsHandler} // ✅ PASS HANDLER
             showOrdersHandler={showOrdersHandler} // NEW
             showAnalyticsHandler={showAnalyticsHandler} // NEW
+            showPromosHandler={showPromosHandler}
             showFirmTitle={showFirmTitle}
-            activeTab={showFirm ? "firm" : showProduct ? "product" : showAllProducts ? "all" : showOrders ? "orders" : showAnalytics ? "analytics" : showUserDetails ? "user" : null} // NEW: highlights the current tab
+            activeTab={showFirm ? "firm" : showProduct ? "product" : showAllProducts ? "all" : showOrders ? "orders" : showAnalytics ? "analytics" : showPromos ? "promos" : showUserDetails ? "user" : null} // NEW: highlights the current tab
           />
           {showFirm && showLogOut && <AddFirm />}
           {showProduct && showLogOut && <AddProduct />}
@@ -217,6 +248,7 @@ const LandingPage = () => {
           {showUserDetails && showLogOut && <UserDetails />} {/* ✅ FINAL RENDER */}
           {showOrders && showLogOut && <Orders />} {/* NEW */}
           {showAnalytics && showLogOut && <Analytics />} {/* NEW */}
+          {showPromos && showLogOut && <Promos />}
           {showLogin && <Login showWelcomeHandler={showWelcomeHandler} />}
           {showRegister && <Register showLoginHandler={showLoginHandler} />}
         </div>

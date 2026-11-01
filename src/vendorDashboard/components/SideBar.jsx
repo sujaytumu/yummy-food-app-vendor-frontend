@@ -7,6 +7,7 @@ const SideBar = ({
   showUserDetailsHandler, // ✅ added
   showOrdersHandler, // NEW
   showAnalyticsHandler, // NEW
+  showPromosHandler,
   showFirmTitle,
   activeTab // NEW: highlights the current tab
 }) => {
@@ -19,6 +20,7 @@ const SideBar = ({
         <li className={cls("all")} onClick={showAllProductsHandler}>All products</li>
         <li className={cls("orders")} onClick={showOrdersHandler}>Orders</li> {/* NEW */}
         <li className={cls("analytics")} onClick={showAnalyticsHandler}>Analytics</li> {/* NEW */}
+        <li className={cls("promos")} onClick={showPromosHandler}>Promo codes</li>
         <li className={cls("user")} onClick={showUserDetailsHandler}>User details</li> {/* ✅ added click */}
       </ul>
     </div>
