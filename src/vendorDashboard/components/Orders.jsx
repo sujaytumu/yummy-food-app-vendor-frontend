@@ -27,6 +27,7 @@ const Orders = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [prep, setPrep] = useState(null); // usual kitchen time in minutes (drives the customer's delivery estimate)
   const [updatingId, setUpdatingId] = useState(null); // NEW: disables the button while a status PATCH is in flight
 
   const loadOrders = async () => {
@@ -49,7 +50,32 @@ const Orders = () => {
 
   useEffect(() => {
     loadOrders();
+    const firmId = localStorage.getItem('firmId');
+    if (firmId) {
+      fetch(`${API_URL}/firm/${firmId}/open`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d && setPrep(d.prepMinutes))
+        .catch(() => {});
+    }
   }, []);
+
+  const changePrep = async (e) => {
+    const minutes = Number(e.target.value);
+    const before = prep;
+    setPrep(minutes);
+    try {
+      const res = await authFetch(`${API_URL}/firm/${localStorage.getItem('firmId')}/prep`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ minutes }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Could not save');
+    } catch (err) {
+      setPrep(before);
+      alert(err.message);
+    }
+  };
 
   const when = (o) =>
     new Date(o.paidAt || o.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
@@ -108,6 +134,16 @@ const Orders = () => {
         <button onClick={loadOrders} disabled={loading}>
           {loading ? 'Loading...' : 'Refresh'}
         </button>
+        {prep !== null && (
+          <label className="prepPick">
+            Kitchen time
+            <select value={prep} onChange={changePrep}>
+              {[...new Set([10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, prep])].sort((a, b) => a - b).map((m) => (
+                <option key={m} value={m}>{m} min</option>
+              ))}
+            </select>
+          </label>
+        )}
         <button type="button" onClick={downloadCsv} disabled={loading || orders.length === 0}>
           Download CSV
         </button>
