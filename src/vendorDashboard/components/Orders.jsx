@@ -15,6 +15,13 @@ const nextStatus = (current) => {
 };
 const labelOf = (status) => STEPS.find((s) => s.status === status)?.label || status;
 
+// CSV helpers: quote every cell, and neutralise cells that spreadsheets would run as formulas
+const csvCell = (v) => {
+  let s = String(v ?? '').replace(/\r?\n/g, ' ');
+  if (/^[=+\-@\t]/.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+};
+
 // NEW: paid customer orders for this vendor's restaurants (newest first)
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -47,6 +54,33 @@ const Orders = () => {
   const when = (o) =>
     new Date(o.paidAt || o.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
 
+  const downloadCsv = () => {
+    const head = ['Date', 'Order', 'Customer', 'Phone', 'Address', 'Items', 'Note', 'Promo', 'Discount (Rs)', 'Amount (Rs)', 'Paid via', 'Status'];
+    const rows = orders.map((o) => [
+      when(o),
+      String(o._id).slice(-8).toUpperCase(),
+      o.customer?.name,
+      o.customer?.phone,
+      o.customer?.address,
+      o.items.map((it) => `${it.productName} x ${it.qty}`).join('; '),
+      o.note || '',
+      o.promo?.code || '',
+      o.promo?.discount ? (o.promo.discount / 100).toFixed(2) : '',
+      (o.amount / 100).toFixed(2),
+      o.paymentDetail || o.paymentMethod || 'Online',
+      labelOf(o.deliveryStatus || 'placed'),
+    ]);
+    const csv = '\uFEFF' + [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `yummy-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   // NEW: move one order to the next delivery status
   const advanceStatus = async (order) => {
     const next = nextStatus(order.deliveryStatus || 'placed');
@@ -70,9 +104,14 @@ const Orders = () => {
 
   return (
     <div className="productSection">
-      <button onClick={loadOrders} disabled={loading} style={{ marginBottom: '12px' }}>
-        {loading ? 'Loading...' : 'Refresh'}
-      </button>
+      <div className="ordersToolbar">
+        <button onClick={loadOrders} disabled={loading}>
+          {loading ? 'Loading...' : 'Refresh'}
+        </button>
+        <button type="button" onClick={downloadCsv} disabled={loading || orders.length === 0}>
+          Download CSV
+        </button>
+      </div>
       {error && <p>{error}</p>}
       {!loading && !error && orders.length === 0 && <p>No paid orders yet</p>}
       {orders.length > 0 && (
@@ -110,6 +149,7 @@ const Orders = () => {
                           {it.productName} × {it.qty}
                         </div>
                       ))}
+                      {o.note && <div className="orderNote">Note: {o.note}</div>}
                     </td>
                     <td>₹{(o.amount / 100).toFixed(2)}</td>
                     <td>{o.paymentDetail || o.paymentMethod || 'Online'}</td>

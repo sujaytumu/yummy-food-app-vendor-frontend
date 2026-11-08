@@ -252,3 +252,17 @@ button { cursor: pointer; }
 .promoForm select { width: 100%; padding: 12px 14px; border-radius: var(--r-ctl); border: 1.5px solid var(--line); background: var(--bg); font-size: 15px; }
 .promoForm button[type="submit"] { padding: 13px; border: 0; border-radius: var(--r-ctl); background: var(--saffron); color: var(--ink); font-weight: 800; font-size: 16px; }
 .promoForm button[type="submit"]:disabled { opacity: 0.6; }
+
+/* ---------- open/closed switch, order notes, orders toolbar ---------- */
+.openToggle { position: fixed; right: 14px; bottom: 58px; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 2px solid transparent; font-weight: 800; font-size: 14px; box-shadow: var(--shadow-card); }
+.openToggle small { font-weight: 500; opacity: 0.75; font-size: 12px; }
+.openToggle.isOpen { background: var(--mint-wash, #e3f6ee); color: var(--mint); border-color: var(--mint); }
+.openToggle.isClosed { background: #fde8eb; color: var(--chilli); border-color: var(--chilli); }
+.openDot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.openToggle.isOpen .openDot { animation: pulseRing 1.6s infinite; }
+.orderNote { margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: var(--saffron-wash); color: var(--saffron-ink, #7a4a00); font-weight: 600; font-size: 13px; }
+.ordersToolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.ordersToolbar { width: 100%; justify-content: flex-start; }
+.ordersToolbar button { padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--indigo); background: var(--surface); color: var(--indigo); font-weight: 700; font-size: 14px; }
+.ordersToolbar button:last-child { background: var(--indigo); color: #fff; }
+.ordersToolbar button:disabled { opacity: 0.5; cursor: not-allowed; }

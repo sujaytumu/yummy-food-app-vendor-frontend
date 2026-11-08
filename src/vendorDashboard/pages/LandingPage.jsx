@@ -12,6 +12,7 @@ import Orders from '../components/Orders'; // NEW: paid customer orders
 import Analytics from '../components/Analytics'; // NEW: sales analytics
 import Promos from '../components/Promos';
 import NewOrderAlert from '../components/NewOrderAlert';
+import OpenToggle from '../components/OpenToggle';
 import { endSession } from '../data/authFetch';
 
 const LandingPage = () => {
@@ -229,6 +230,7 @@ const LandingPage = () => {
           logOutHandler={logOutHandler}
         />
         {showLogOut && <NewOrderAlert onView={showOrdersHandler} />}
+        {showLogOut && <OpenToggle />}
         <div className="collectionSection">
           <SideBar
             showFirmHandler={showFirmHandler}
