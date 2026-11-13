@@ -1,4 +1,5 @@
 import React from 'react'
+import ThemeToggle from '../../theme/ThemeToggle'
 
 const NavBar = ({showLoginHandler, showRegisterHandler, showLogOut, logOutHandler}) => {
   
@@ -15,6 +16,7 @@ const NavBar = ({showLoginHandler, showRegisterHandler, showLogOut, logOutHandle
             <h4>{firmName}</h4>
         </div>
         <div className="userAuth">
+          <ThemeToggle />
           {!showLogOut ?  <>
            <span onClick={showLoginHandler}>Login / </span>
           <span onClick={showRegisterHandler}>Register</span>
