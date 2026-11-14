@@ -94,7 +94,7 @@ const Orders = () => {
       o.promo?.discount ? (o.promo.discount / 100).toFixed(2) : '',
       (o.amount / 100).toFixed(2),
       o.paymentDetail || o.paymentMethod || 'Online',
-      labelOf(o.deliveryStatus || 'placed'),
+      o.cancelledAt ? `Cancelled (refund ${o.refund?.status || 'pending'})` : labelOf(o.deliveryStatus || 'placed'),
     ]);
     const csv = '\uFEFF' + [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -121,6 +121,34 @@ const Orders = () => {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not update status');
       setOrders((cur) => cur.map((o) => (o._id === order._id ? { ...o, deliveryStatus: data.deliveryStatus } : o)));
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  // Cancel an order (and refund it in full), or retry a refund that failed earlier
+  const cancelOrder = async (order) => {
+    const retry = !!order.cancelledAt;
+    const q = retry
+      ? 'Retry the refund for this cancelled order?'
+      : `Cancel order #${String(order._id).slice(-8).toUpperCase()} and refund ₹${(order.amount / 100).toFixed(2)} to the customer?`;
+    if (!window.confirm(q)) return;
+    setUpdatingId(order._id);
+    try {
+      const response = await authFetch(`${API_URL}/payment/vendor-cancel/${order._id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not cancel the order');
+      setOrders((cur) =>
+        cur.map((o) =>
+          o._id === order._id ? { ...o, cancelledAt: o.cancelledAt || new Date().toISOString(), cancelledBy: o.cancelledBy || 'vendor', refund: data.refund || o.refund } : o
+        )
+      );
     } catch (err) {
       alert(err.message);
     } finally {
@@ -167,7 +195,9 @@ const Orders = () => {
             <tbody>
               {orders.map((o) => {
                 const current = o.deliveryStatus || 'placed';
-                const next = nextStatus(current);
+                const cancelled = !!o.cancelledAt;
+                const next = cancelled ? null : nextStatus(current);
+                const canCancel = !cancelled && (current === 'placed' || current === 'preparing');
                 return (
                   <tr key={o._id}>
                     <td>{when(o)}</td>
@@ -190,7 +220,21 @@ const Orders = () => {
                     <td>₹{(o.amount / 100).toFixed(2)}</td>
                     <td>{o.paymentDetail || o.paymentMethod || 'Online'}</td>
                     <td>
-                      <div className={`statusPill status-${current}`}>{labelOf(current)}</div>
+                      {cancelled ? (
+                        <>
+                          <div className="statusPill status-cancelled">Cancelled{o.cancelledBy === 'customer' ? ' by customer' : ''}</div>
+                          <div className="refundNote">
+                            {o.refund?.status === 'failed' ? 'Refund failed' : o.refund?.status ? `Refund ${o.refund.status}` : 'Refund pending'}
+                          </div>
+                          {(!o.refund || o.refund.status === 'failed') && (
+                            <button type="button" className="statusAdvanceBtn" disabled={updatingId === o._id} onClick={() => cancelOrder(o)}>
+                              {updatingId === o._id ? 'Retrying...' : 'Retry refund'}
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        <div className={`statusPill status-${current}`}>{labelOf(current)}</div>
+                      )}
                       {next && (
                         <button
                           type="button"
@@ -199,6 +243,11 @@ const Orders = () => {
                           onClick={() => advanceStatus(o)}
                         >
                           {updatingId === o._id ? 'Updating...' : `Mark "${next.label}"`}
+                        </button>
+                      )}
+                      {canCancel && (
+                        <button type="button" className="cancelOrderBtn" disabled={updatingId === o._id} onClick={() => cancelOrder(o)}>
+                          Cancel order
                         </button>
                       )}
                     </td>

@@ -315,3 +315,10 @@ button { cursor: pointer; }
 :root[data-theme="dark"] .landingImage img { mix-blend-mode: normal; background: #fff; padding: 10px; }
 .userAuth { display: flex; align-items: center; gap: 8px; }
 .userAuth .themeToggle { width: 34px; height: 34px; }
+
+/* Order cancellation */
+.statusPill.status-cancelled { background: color-mix(in srgb, var(--chilli) 14%, transparent); color: var(--chilli, #d92d45); }
+.refundNote { margin-top: 4px; font-size: 13px; color: var(--muted, #666); }
+.cancelOrderBtn { display: block; margin-top: 8px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--chilli, #d92d45); background: transparent; color: var(--chilli, #d92d45); font-weight: 700; cursor: pointer; }
+.cancelOrderBtn:hover { background: color-mix(in srgb, var(--chilli) 14%, transparent); }
+.cancelOrderBtn:disabled { opacity: 0.6; cursor: default; }
