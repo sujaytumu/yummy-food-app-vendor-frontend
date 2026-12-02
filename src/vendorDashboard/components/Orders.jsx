@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core'; // NEW: Android app
+import { Share } from '@capacitor/share'; // NEW: Android app (CSV export)
 import React, { useState, useEffect } from 'react';
 import { API_URL } from '../data/apiPath';
 import { authFetch } from '../data/authFetch';
@@ -97,6 +99,11 @@ const Orders = () => {
       o.cancelledAt ? `Cancelled (refund ${o.refund?.status || 'pending'})` : labelOf(o.deliveryStatus || 'placed'),
     ]);
     const csv = '\uFEFF' + [head, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n');
+    // NEW: browser downloads do nothing inside the Android app, so open the phone's share sheet (Drive, Gmail, WhatsApp...)
+    if (Capacitor.isNativePlatform()) {
+      Share.share({ title: 'Yummy orders', text: csv, dialogTitle: 'Export orders' }).catch(() => {});
+      return;
+    }
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;

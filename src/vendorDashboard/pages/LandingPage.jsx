@@ -80,6 +80,23 @@ const LandingPage = () => {
     setShowPromos(false);
   };
 
+  // NEW: Android back button (see BackButtonHandler). From any tab go back to the welcome screen; from the
+  // login / register forms go back to the plain landing. Anything else is left to the router / exit logic.
+  useEffect(() => {
+    const onBack = (e) => {
+      if (showLogOut && !showWelcome) {
+        showWelcomeHandler();
+        e.detail.handled = true;
+      } else if (!showLogOut && (showLogin || showRegister)) {
+        setShowLogin(false);
+        setShowRegister(false);
+        e.detail.handled = true;
+      }
+    };
+    window.addEventListener('yummy-back', onBack);
+    return () => window.removeEventListener('yummy-back', onBack);
+  });
+
   const showFirmHandler = () => {
     if (showLogOut) {
       setShowRegister(false);

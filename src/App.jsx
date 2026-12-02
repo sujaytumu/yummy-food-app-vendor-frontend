@@ -6,6 +6,7 @@ import LandingPage from './vendorDashboard/pages/LandingPage';
 import NavBar from './vendorDashboard/components/NavBar';
 import Login from './vendorDashboard/components/forms/Login';
 import NotFound from './vendorDashboard/components/NotFound';
+import BackButtonHandler from './BackButtonHandler'; // NEW: Android back button
 
 import "./App.css";
 
@@ -17,6 +18,7 @@ const App = () => {
       history={history}
       future={{ v7_relativeSplatPath: true }} // ✅ Suppress future warning
     >
+      <BackButtonHandler />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/*" element={<NotFound />} />
