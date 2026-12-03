@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { API_URL } from '../data/apiPath';
 import { authFetch } from '../data/authFetch';
-import { optimizeImage } from '../data/imageUrl'; // NEW
+import { optimizeImage, imgFallback } from '../data/imageUrl'; // NEW
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
 
@@ -172,6 +172,7 @@ const AllProducts = () => {
                         src={optimizeImage(item.image, 120)}
                         alt={item.productName}
                         loading="lazy"
+                        onError={imgFallback(item.image)}
                         style={{ width: '50px', height: '50px', objectFit: 'cover' }}
                       />
                     )}

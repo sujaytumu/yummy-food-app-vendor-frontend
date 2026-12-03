@@ -5,3 +5,11 @@ export const optimizeImage = (url, width = 600) => {
   if (/\/image\/upload\/[^/]*(f_auto|q_auto|w_\d+|c_[a-z]+)/.test(url)) return url;
   return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
 };
+
+// If Cloudinary ever refuses the resized version (e.g. restricted transformations -> 401/403), show the original once.
+export const imgFallback = (original) => (e) => {
+  const img = e.currentTarget;
+  if (!original || img.dataset.fallback === '1') return;
+  img.dataset.fallback = '1';
+  img.src = original;
+};
